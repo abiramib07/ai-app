@@ -1,0 +1,54 @@
+vehicle_no,owner,reg_no,reg_validity,tax_upto,tax_status,insurance_upto,fitness_upto,pucc_upto,raw_status,error
+TN37CE4438,,,,,,,,,ERROR,"ElementHandle.select_option: Element is not attached to the DOM
+Call log:
+  - attempting select option action
+    2 × waiting for element to be visible and enabled
+      - element is not visible
+    - retrying select option action
+    - waiting 20ms
+    2 × waiting for element to be visible and enabled
+      - element is not visible
+    - retrying select option action
+      - waiting 100ms
+    15 × waiting for element to be visible and enabled
+       - element is not visible
+     - retrying select option action
+       - waiting 500ms
+    - waiting for element to be visible and enabled
+"
+TN435188,,,,,,,,,PARSE_ERROR,Unrecognised registration format: 'TN435188'. Expected format: TN01AB1234 (state + district + series + number)
+TN42DC1768,,,,,,,,,ERROR,"ElementHandle.select_option: Element is not attached to the DOM
+Call log:
+  - attempting select option action
+    2 × waiting for element to be visible and enabled
+      - element is not visible
+    - retrying select option action
+    - waiting 20ms
+    2 × waiting for element to be visible and enabled
+      - element is not visible
+    - retrying select option action
+      - waiting 100ms
+    11 × waiting for element to be visible and enabled
+       - element is not visible
+     - retrying select option action
+       - waiting 500ms
+    - waiting for element to be visible and enabled
+"
+TN38DS1768,,,,,,,,,ERROR,"ElementHandle.select_option: Element is not attached to the DOM
+Call log:
+  - attempting select option action
+    2 × waiting for element to be visible and enabled
+      - element is not visible
+    - retrying select option action
+    - waiting 20ms
+    2 × waiting for element to be visible and enabled
+      - element is not visible
+    - retrying select option action
+      - waiting 100ms
+    7 × waiting for element to be visible and enabled
+      - element is not visible
+    - retrying select option action
+      - waiting 500ms
+    - waiting for element to be visible and enabled
+"
+TN568525,,,,,,,,,PARSE_ERROR,Unrecognised registration format: 'TN568525'. Expected format: TN01AB1234 (state + district + series + number)

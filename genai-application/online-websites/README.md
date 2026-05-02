@@ -1,0 +1,2 @@
+this website is basically an platform to display clothes and help user to basically buy it track the records
+it must have two logins one for the customeer and one for the client(that is the shop owner to track the order and do the dispatch those things to make an entry kind of)

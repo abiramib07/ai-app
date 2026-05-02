@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Momentum Tracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+  <div class="bg-orbs">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SIDE PANEL — Templates
+  ═══════════════════════════════════════════ -->
+  <aside class="template-panel" id="templatePanel">
+    <div class="panel-header">
+      <h3>🎨 Templates</h3>
+      <button class="panel-close" onclick="closePanel()">✕</button>
+    </div>
+    <div class="panel-scroll">
+
+      <!-- YOUR TRACKERS -->
+      <div class="panel-section-label">Your Trackers</div>
+      <div id="customTemplateList">
+        <div class="panel-empty-hint">No custom trackers yet. Build one below ↓</div>
+      </div>
+
+      <!-- BUILT-IN -->
+      <div class="panel-section-label">Built-in (10)</div>
+      <div id="templateList"></div>
+
+      <div class="panel-divider"></div>
+
+      <!-- CUSTOM BUILDER -->
+      <div class="custom-builder">
+        <h4>✨ Build Your Tracker</h4>
+        <p>Describe your goal and we'll create a custom tracker.</p>
+        <textarea class="custom-textarea" id="customPrompt"
+          placeholder="e.g. I want to track my photography practice, editing skills, and business growth"></textarea>
+        <input class="api-key-input" type="password" id="apiKeyInput"
+          placeholder="Claude API key (optional — uses smart parser without it)"/>
+        <button class="generate-btn" id="generateBtn" onclick="generateCustomTemplate()">Generate Tracker →</button>
+        <div class="gen-status" id="genStatus"></div>
+      </div>
+    </div>
+  </aside>
+  <div class="panel-overlay" id="panelOverlay" onclick="closePanel()"></div>
+
+  <!-- ═══════════════════════════════════════════
+       MAIN APP
+  ═══════════════════════════════════════════ -->
+  <div class="app-container" id="appContainer">
+
+    <!-- HEADER -->
+    <header class="app-header">
+      <div class="header-content">
+        <div class="header-left">
+          <button class="hamburger" id="hamburger" onclick="togglePanel()">
+            <span></span><span></span><span></span>
+          </button>
+          <div class="logo-badge" id="logoBadge">⚡</div>
+          <div>
+            <h1 class="app-title">Momentum Tracker</h1>
+            <p class="app-subtitle" id="appSubtitle">45 mins a day. Every day. No excuses.</p>
+          </div>
+          <div class="template-indicator" id="templateIndicator"></div>
+        </div>
+        <div class="header-right">
+          <div class="date-badge" id="currentDate"></div>
+          <div class="streak-badge" id="streakBadge">
+            <span class="streak-fire">🔥</span>
+            <span id="streakCount">0</span>
+            <span>day streak</span>
+          </div>
+        </div>
+      </div>
+      <div class="quote-banner">
+        <span class="quote-icon">💬</span>
+        <span id="quoteText"></span>
+      </div>
+    </header>
+
+    <!-- WEEK NAVIGATION -->
+    <div class="week-nav">
+      <button class="week-btn" id="prevWeek" onclick="changeWeek(-1)">← Prev</button>
+      <div class="week-label" id="weekLabel"></div>
+      <button class="week-btn" id="nextWeek" onclick="changeWeek(1)">Next →</button>
+    </div>
+
+    <!-- STAT OVERVIEW -->
+    <section class="overview-cards">
+      <div class="stat-card">
+        <div class="stat-icon" id="statIcon-wins">🎯</div>
+        <div class="stat-value" id="statWins">0/7</div>
+        <div class="stat-label">Win Days</div>
+        <div class="stat-bar"><div class="stat-fill" id="fillWins"></div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" id="statIcon0">💻</div>
+        <div class="stat-value" id="statProject">0/7</div>
+        <div class="stat-label" id="statLabel0">Task 1</div>
+        <div class="stat-bar"><div class="stat-fill" id="fillProject"></div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" id="statIcon1">🧠</div>
+        <div class="stat-value" id="statClaude">0/7</div>
+        <div class="stat-label" id="statLabel1">Task 2</div>
+        <div class="stat-bar"><div class="stat-fill" id="fillClaude"></div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" id="statIcon2">🚶</div>
+        <div class="stat-value" id="statWalk">0/7</div>
+        <div class="stat-label" id="statLabel2">Task 3</div>
+        <div class="stat-bar"><div class="stat-fill" id="fillWalk"></div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" id="statIcon3">✨</div>
+        <div class="stat-value" id="statExperiment">0/7</div>
+        <div class="stat-label" id="statLabel3">Task 4</div>
+        <div class="stat-bar"><div class="stat-fill" id="fillExperiment"></div></div>
+      </div>
+      <div class="stat-card highlight-card">
+        <div class="stat-icon">📊</div>
+        <div class="stat-value" id="statTotal">0%</div>
+        <div class="stat-label">Weekly Score</div>
+        <div class="stat-bar"><div class="stat-fill accent-fill" id="fillTotal"></div></div>
+      </div>
+    </section>
+
+    <!-- TABS -->
+    <div class="tabs" id="mainTabs">
+      <button class="tab active" onclick="showTab('scoreboard', this)">📅 Scoreboard</button>
+      <button class="tab" onclick="showTab('claude-tracker', this)">🤖 Claude Tracker</button>
+      <button class="tab" onclick="showTab('focus-plan', this)">🗓️ Focus Plan</button>
+      <button class="tab" onclick="showTab('goals', this)">🎯 Goals</button>
+      <button class="tab" onclick="showTab('dashboard', this)">📊 Dashboard</button>
+      <button class="tab" onclick="showTab('hard-truth', this)">💡 Rules</button>
+    </div>
+
+    <!-- ─── TAB: SCOREBOARD ────────────────────── -->
+    <section class="tab-content active" id="tab-scoreboard">
+      <div class="section-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+        <div>
+          <h2>Weekly Scoreboard</h2>
+          <p>Tick boxes. Ship work. That's it.</p>
+        </div>
+        <button class="manage-habits-btn" onclick="openHabitManager()">⚙️ Manage Habits</button>
+      </div>
+      <div class="scoreboard-grid" id="scoreboardGrid"></div>
+      <div class="timer-section">
+        <div class="timer-header">
+          <h3>⏱️ Daily Timers</h3>
+          <p>Protect your time. Stay in the blocks.</p>
+        </div>
+        <div class="timer-blocks" id="timerBlocks"></div>
+      </div>
+    </section>
+
+    <!-- ─── TAB: CLAUDE TRACKER ───────────────── -->
+    <section class="tab-content" id="tab-claude-tracker">
+      <div class="section-header">
+        <h2>Claude Code Tracker</h2>
+        <p>Learn → Apply same day. No collecting. No hoarding.</p>
+      </div>
+      <div class="claude-tracker-grid" id="claudeTrackerGrid"></div>
+      <div class="weekly-goal-card">
+        <h3>🎯 Realistic Goal for This Week</h3>
+        <ul>
+          <li><span class="goal-check" id="goal1" onclick="toggleGoal('goal1')">☐</span> One AI feature improved</li>
+          <li><span class="goal-check" id="goal2" onclick="toggleGoal('goal2')">☐</span> Tested 3–5 Claude updates</li>
+          <li><span class="goal-check" id="goal3" onclick="toggleGoal('goal3')">☐</span> Better execution habit</li>
+          <li><span class="goal-check" id="goal4" onclick="toggleGoal('goal4')">☐</span> Less overthinking</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ─── TAB: FOCUS PLAN ───────────────────── -->
+    <section class="tab-content" id="tab-focus-plan">
+      <div class="section-header">
+        <h2>Weekly Focus Plan</h2>
+        <p>One theme per day. Compound it.</p>
+      </div>
+      <div class="focus-grid" id="focusGrid"></div>
+      <div class="learning-loop">
+        <h3>The Loop That Works</h3>
+        <div class="loop-steps">
+          <div class="loop-step"><div class="loop-num">1</div><div class="loop-text">Check changelog (10 mins)</div></div>
+          <div class="loop-arrow">→</div>
+          <div class="loop-step"><div class="loop-num">2</div><div class="loop-text">Ask: Can this improve my work?</div></div>
+          <div class="loop-arrow">→</div>
+          <div class="loop-step"><div class="loop-num">3</div><div class="loop-text">Yes → Apply today. No → Ignore.</div></div>
+          <div class="loop-arrow">→</div>
+          <div class="loop-step"><div class="loop-num">4</div><div class="loop-text">Ship something. Even small.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── TAB: GOALS ────────────────────────── -->
+    <section class="tab-content" id="tab-goals">
+      <div class="goals-page-top">
+        <div class="section-header">
+          <h2>My Goals</h2>
+          <p>Long-term vision. Short-term action. No middle ground.</p>
+        </div>
+        <div class="goals-add-row">
+          <button class="goals-add-btn" onclick="openGoalModal('long')">+ Long Term</button>
+          <button class="goals-add-btn goals-add-btn-secondary" onclick="openGoalModal('short')">+ Short Term</button>
+        </div>
+      </div>
+
+      <div class="goals-grid">
+        <div class="goals-col">
+          <div class="goals-col-header">
+            <span class="goals-col-icon">🏔️</span>
+            <div>
+              <div class="goals-col-title">Long Term</div>
+              <div class="goals-col-sub">3 months and beyond</div>
+            </div>
+          </div>
+          <div id="longTermGoals"><div class="goals-empty">No long term goals yet. Add one above.</div></div>
+        </div>
+        <div class="goals-col">
+          <div class="goals-col-header">
+            <span class="goals-col-icon">🎯</span>
+            <div>
+              <div class="goals-col-title">Short Term</div>
+              <div class="goals-col-sub">This week to this month</div>
+            </div>
+          </div>
+          <div id="shortTermGoals"><div class="goals-empty">No short term goals yet. Add one above.</div></div>
+        </div>
+      </div>
+
+      <div class="goal-timeline-section">
+        <h3>Timeline</h3>
+        <div class="goal-timeline-scroll">
+          <div class="goal-timeline" id="goalTimeline"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── TAB: DASHBOARD ────────────────────── -->
+    <section class="tab-content" id="tab-dashboard">
+      <div class="dash-page-top">
+        <div class="section-header">
+          <h2>Dashboard</h2>
+          <p>What you track, you improve. Keep it simple.</p>
+        </div>
+        <div class="period-pills">
+          <button class="period-pill active" onclick="setDashPeriod('today', this)">Today</button>
+          <button class="period-pill" onclick="setDashPeriod('week', this)">Week</button>
+          <button class="period-pill" onclick="setDashPeriod('month', this)">Month</button>
+        </div>
+      </div>
+
+      <!-- TODAY -->
+      <div class="dash-view" id="dashViewToday">
+        <div class="dash-top-row">
+          <div class="dash-card dash-ring-card">
+            <div class="ring-wrap">
+              <canvas id="chartToday" width="160" height="160"></canvas>
+              <div class="ring-center">
+                <div class="ring-pct" id="ringPct">0%</div>
+                <div class="ring-lbl">Today</div>
+              </div>
+            </div>
+          </div>
+          <div class="dash-card dash-quick-habits">
+            <div class="dash-card-title">Quick Check ↗</div>
+            <div id="quickCheckList"></div>
+          </div>
+        </div>
+        <div class="dash-stat-row">
+          <div class="dash-mini-stat">
+            <div class="dms-icon">🔥</div>
+            <div class="dms-value" id="dashStreak">0</div>
+            <div class="dms-label">Current Streak</div>
+          </div>
+          <div class="dash-mini-stat">
+            <div class="dms-icon">📅</div>
+            <div class="dms-value" id="dashWeekScore">0%</div>
+            <div class="dms-label">This Week</div>
+          </div>
+          <div class="dash-mini-stat">
+            <div class="dms-icon">📆</div>
+            <div class="dms-value" id="dashMonthScore">0%</div>
+            <div class="dms-label">This Month</div>
+          </div>
+          <div class="dash-mini-stat">
+            <div class="dms-icon">🏆</div>
+            <div class="dms-value" id="dashBestStreak">0</div>
+            <div class="dms-label">Best Streak</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WEEK -->
+      <div class="dash-view hidden" id="dashViewWeek">
+        <div class="dash-card dash-chart-card">
+          <div class="dash-card-title">Weekly Completion</div>
+          <div class="chart-wrap"><canvas id="chartWeek"></canvas></div>
+        </div>
+        <div class="dash-week-extras">
+          <div class="dash-card">
+            <div class="dash-card-title">Best Day</div>
+            <div class="dash-big-val" id="bestDayLabel">—</div>
+          </div>
+          <div class="dash-card">
+            <div class="dash-card-title">Days On Track</div>
+            <div class="dash-big-val" id="onTrackDays">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MONTH -->
+      <div class="dash-view hidden" id="dashViewMonth">
+        <div class="dash-card">
+          <div class="dash-card-title">30-Day Heatmap</div>
+          <div class="heatmap-legend">
+            <span>Less</span>
+            <div class="heat-cell heat-0"></div>
+            <div class="heat-cell heat-1"></div>
+            <div class="heat-cell heat-2"></div>
+            <div class="heat-cell heat-3"></div>
+            <div class="heat-cell heat-4"></div>
+            <span>More</span>
+          </div>
+          <div class="heatmap-wrap" id="heatmapGrid"></div>
+        </div>
+        <div class="dash-card dash-chart-card">
+          <div class="dash-card-title">Top 3 Habit Trends (30 days)</div>
+          <div class="chart-wrap"><canvas id="chartTrend"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── TAB: RULES ─────────────────────────── -->
+    <section class="tab-content" id="tab-hard-truth">
+      <div class="section-header">
+        <h2>Rules &amp; Hard Truths</h2>
+        <p>Read these when you're about to waste time.</p>
+      </div>
+      <div class="rules-grid">
+        <div class="rule-card rule-red"><div class="rule-icon">🚫</div><h3>Don't be a collector</h3><p>Many people consume release notes and build nothing. Every update you read must ship something.</p></div>
+        <div class="rule-card rule-yellow"><div class="rule-icon">⏱️</div><h3>45 minutes. That's it.</h3><p>45 focused minutes beats 4 distracted hours. Every single day. No exceptions.</p></div>
+        <div class="rule-card rule-green"><div class="rule-icon">🎯</div><h3>One update. Real impact.</h3><p>You don't need every update. You need <strong>one that saves time and ships work</strong>.</p></div>
+        <div class="rule-card rule-blue"><div class="rule-icon">🔁</div><h3>Learn → Apply same day</h3><p>New feature = better output. Apply it to your work today. Same day. Always.</p></div>
+        <div class="rule-card rule-purple"><div class="rule-icon">📦</div><h3>This week only</h3><p>Tick boxes, not think too much. Stop planning. Start doing.</p></div>
+        <div class="rule-card rule-orange"><div class="rule-icon">💼</div><h3>Build for the career</h3><p>Every habit, every shipped feature compounds toward your goals. Keep going.</p></div>
+      </div>
+    </section>
+
+  </div><!-- /.app-container -->
+
+  <!-- ═══════════════════════════════════════════
+       FLOATING VOICE BUTTON
+  ═══════════════════════════════════════════ -->
+  <div class="voice-container">
+    <div class="voice-status" id="voiceStatus"></div>
+    <button class="voice-btn" id="voiceBtn" onclick="toggleVoice()" title="Voice command — say 'workout done' or 'mark sleep'">
+      🎤
+    </button>
+  </div>
+
+  <!-- CONFETTI -->
+  <div class="confetti-container" id="confettiContainer"></div>
+
+  <!-- WIN MODAL -->
+  <div class="modal-overlay" id="winModal" onclick="closeModal()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="modal-emoji">🎉</div>
+      <h2 id="modalTitle">Day Complete!</h2>
+      <p id="modalMessage">You showed up. That's what matters.</p>
+      <button class="modal-btn" onclick="closeModal()">Keep Going →</button>
+    </div>
+  </div>
+
+  <!-- GOAL EDITOR MODAL -->
+  <div class="modal-overlay" id="goalModal" onclick="closeGoalModal()">
+    <div class="modal-card goal-modal-card" onclick="event.stopPropagation()">
+      <h2 id="goalModalTitle">Add Goal</h2>
+      <div class="goal-form">
+        <input type="hidden" id="goalEditId"/>
+        <input type="hidden" id="goalEditType"/>
+        <div class="form-row">
+          <input class="form-input emoji-input" type="text" id="goalEmoji" placeholder="🎯" maxlength="2"/>
+          <input class="form-input flex-1" type="text" id="goalTitle" placeholder="Goal title..."/>
+        </div>
+        <div class="form-row">
+          <select class="form-select" id="goalCategory">
+            <option value="career">💼 Career</option>
+            <option value="health">💪 Health</option>
+            <option value="finance">💰 Finance</option>
+            <option value="learning">📚 Learning</option>
+            <option value="project">🚀 Project</option>
+            <option value="personal">🌱 Personal</option>
+          </select>
+          <input class="form-input" type="date" id="goalDeadline"/>
+        </div>
+        <div class="form-row">
+          <label class="form-label">Progress</label>
+          <input type="range" class="form-range" id="goalProgress" min="0" max="100" value="0"
+                 oninput="document.getElementById('goalProgressVal').textContent = this.value + '%'"/>
+          <span class="form-range-val" id="goalProgressVal">0%</span>
+        </div>
+        <textarea class="form-textarea" id="goalNotes" placeholder="Notes, milestones, sub-tasks..."></textarea>
+        <div class="form-actions">
+          <button class="modal-btn-cancel" onclick="closeGoalModal()">Cancel</button>
+          <button class="modal-btn" onclick="saveGoal()">Save Goal</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HABIT MANAGER MODAL -->
+  <div class="modal-overlay" id="habitModal" onclick="closeHabitManager()">
+    <div class="modal-card habit-modal-card" onclick="event.stopPropagation()">
+      <h2>⚙️ Manage Habits</h2>
+      <p class="modal-hint">Customize your daily habits. Recommended: 5–7 max.</p>
+      <div id="habitManagerList"></div>
+      <div class="habit-add-row">
+        <input class="form-input emoji-input" type="text" id="newHabitEmoji" placeholder="📌" maxlength="2"/>
+        <input class="form-input flex-1" type="text" id="newHabitLabel" placeholder="New habit name..."/>
+        <button class="habit-add-submit" onclick="addCustomHabit()">Add</button>
+      </div>
+      <div class="form-actions">
+        <button class="modal-btn-cancel" onclick="closeHabitManager()">Cancel</button>
+        <button class="modal-btn" onclick="closeHabitManager()">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
